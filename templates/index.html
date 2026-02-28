@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLIProxy 账号管理系统</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <div class="header-content">
+                <h1>
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                    </svg>
+                    CLIProxy 账号管理系统
+                </h1>
+                <button class="btn btn-secondary" onclick="showConfigModal()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 1v6m0 6v6m5.2-13.2l-4.2 4.2m0 6l4.2 4.2M23 12h-6m-6 0H1m18.2 5.2l-4.2-4.2m0-6l4.2-4.2"/>
+                    </svg>
+                    配置
+                </button>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 操作栏 -->
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <button class="btn btn-primary" onclick="loadAccounts()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+                        </svg>
+                        刷新账号
+                    </button>
+                    <button class="btn btn-info" onclick="checkAll401()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                        检查401
+                    </button>
+                    <button class="btn btn-info" onclick="checkAllQuota()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 6v6l4 2"/>
+                        </svg>
+                        检查额度
+                    </button>
+                    <button class="btn btn-info" onclick="checkBoth()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                        </svg>
+                        联合检测
+                    </button>
+                </div>
+                <div class="toolbar-right">
+                    <button class="btn btn-warning" onclick="closeSelected()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="15" y1="9" x2="9" y2="15"/>
+                            <line x1="9" y1="9" x2="15" y2="15"/>
+                        </svg>
+                        关闭选中
+                    </button>
+                    <button class="btn btn-success" onclick="enableSelected()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                        恢复选中
+                    </button>
+                    <button class="btn btn-danger" onclick="deleteSelected()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                        </svg>
+                        永久删除
+                    </button>
+                </div>
+            </div>
+
+            <!-- 过滤栏 -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <input type="text" id="searchInput" class="filter-input" placeholder="搜索账号名称或邮箱..." onkeyup="filterAccounts()">
+                    <select id="statusFilter" class="filter-select" onchange="filterAccounts()">
+                        <option value="all">全部状态</option>
+                        <option value="active">活跃</option>
+                        <option value="error">错误</option>
+                        <option value="disabled">已关闭</option>
+                        <option value="401">401失效</option>
+                        <option value="quota">无额度</option>
+                    </select>
+                </div>
+                <div class="stats">
+                    <span class="stat-item">总计: <strong id="totalCount">0</strong></span>
+                    <span class="stat-item">已选: <strong id="selectedCount">0</strong></span>
+                    <span class="stat-item">显示: <strong id="displayCount">0</strong></span>
+                </div>
+            </div>
+
+            <!-- 账号表格 -->
+            <div class="table-container">
+                <table class="accounts-table">
+                    <thead>
+                        <tr>
+                            <th width="50">
+                                <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                            </th>
+                            <th width="250">账号名称</th>
+                            <th width="200">邮箱/账号</th>
+                            <th width="100">状态</th>
+                            <th width="120">额度使用</th>
+                            <th>错误信息</th>
+                        </tr>
+                    </thead>
+                    <tbody id="accountsTableBody">
+                        <tr class="empty-state">
+                            <td colspan="6">
+                                <div class="empty-content">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                        <circle cx="12" cy="7" r="4"/>
+                                    </svg>
+                                    <p>暂无账号数据</p>
+                                    <p class="empty-hint">点击"刷新账号"按钮加载数据</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 状态栏 -->
+            <div class="status-bar">
+                <div id="statusMessage">就绪</div>
+                <div class="brand">Powered by CLIProxy Account Cleaner</div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 配置模态框 -->
+    <div id="configModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>系统配置</h2>
+                <button class="modal-close" onclick="closeConfigModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>服务地址 (base_url)</label>
+                    <input type="text" id="configBaseUrl" class="form-control" placeholder="http://127.0.0.1:2083">
+                </div>
+                <div class="form-group">
+                    <label>管理令牌 (token)</label>
+                    <input type="password" id="configToken" class="form-control" placeholder="输入管理令牌">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>401检测并发数</label>
+                        <input type="number" id="configWorkers" class="form-control" value="200">
+                    </div>
+                    <div class="form-group">
+                        <label>额度检测并发数</label>
+                        <input type="number" id="configQuotaWorkers" class="form-control" value="150">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>周额度阈值 (%)</label>
+                        <input type="number" id="configWeeklyThreshold" class="form-control" value="99">
+                    </div>
+                    <div class="form-group">
+                        <label>5小时额度阈值 (%)</label>
+                        <input type="number" id="configPrimaryThreshold" class="form-control" value="99">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeConfigModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveConfig()">保存配置</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载动画 -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p id="loadingText">加载中...</p>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

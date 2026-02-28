@@ -1,0 +1,17 @@
+{
+  "base_url": "",
+  "token": "",
+  "target_type": "codex",
+  "provider": "",
+  "workers": 200,
+  "quota_workers": 150,
+  "close_workers": 20,
+  "enable_workers": 20,
+  "delete_workers": 40,
+  "timeout": 10,
+  "retries": 1,
+  "user_agent": "codex_cli_rs/0.76.0 (Debian 13.0.0; x86_64) WindowsTerminal",
+  "chatgpt_account_id": "",
+  "weekly_quota_threshold": 99,
+  "primary_quota_threshold": 99
+}

@@ -1,0 +1,14 @@
+{
+  "name": "cliproxy-account-clear",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "env": {
+    "PORT": "8080"
+  },
+  "healthcheck": {
+    "path": "/health",
+    "interval": 30,
+    "timeout": 10
+  }
+}
